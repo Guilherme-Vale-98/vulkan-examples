@@ -4,6 +4,7 @@
 #include "VulkanResources.h"
 
 #include <vector>
+#include <vulkan/vulkan_core.h>
 
 class VulkanSwapchain {
 public:
@@ -16,7 +17,9 @@ public:
     bool create(VkSurfaceKHR surface, VkExtent2D extent,
                 VkPresentModeKHR presentMode, bool wantDepth,
                 VkImageUsageFlags swapchainUsage =
-                    VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
+                    VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+                    bool wantStencil = false);
+
     bool recreate(VkExtent2D extent);
     void destroy();
 
@@ -27,10 +30,17 @@ public:
     uint32_t       imageCount()  const { return static_cast<uint32_t>(images_.size()); }
     VkImage        image(uint32_t i) const { return images_[i]; }
     VkImageView    view(uint32_t i)  const { return views_[i]; }
-    VkImageView    depthView()   const { return depth_.view(); }
-    VkImage        depthImage()  const { return depth_.handle(); }
-    VkQueue        presentQueue()  const { return presentQueue_; }
-    uint32_t       presentFamily() const { return presentFamily_; }
+    VkImageView    depthView()       const { return depth_.view(); }
+    VkImage        depthImage()      const { return depth_.handle(); }
+    VkQueue        presentQueue()    const { return presentQueue_; }
+    uint32_t       presentFamily()   const { return presentFamily_; }
+
+    VkImageAspectFlags depthAspect() const { return wantStencil_ ? 
+                                     VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT 
+                                     : VK_IMAGE_ASPECT_DEPTH_BIT;} 
+    VkImageLayout      depthLayout() const { return wantStencil_ ? 
+                                      VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL
+                                     :VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL ;}
 
 private:
     bool build(VkExtent2D extent);
@@ -47,6 +57,7 @@ private:
         VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
     VkExtent2D               extent_{};
     bool                     wantDepth_     = false;
+    bool                     wantStencil_   = false;
     std::vector<VkImage>     images_;
     std::vector<VkImageView> views_;
     VulkanImage              depth_;

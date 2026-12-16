@@ -94,7 +94,8 @@ bool VulkanBase::initVulkan() {
                 },
                 config_.presentMode,
                 config_.depth,
-                config_.swapchainUsage);
+                config_.swapchainUsage,
+                config_.stencil);
 
             if (ready) {
                 break;
@@ -173,8 +174,8 @@ bool VulkanBase::renderFrame() {
     if (swapchain_->depthView() != VK_NULL_HANDLE) {
         VulkanResources::transitionImage(cmd, swapchain_->depthImage(),
                         VK_IMAGE_LAYOUT_UNDEFINED,
-                        VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL,
-                        VK_IMAGE_ASPECT_DEPTH_BIT);
+                        swapchain_->depthLayout(),
+                        swapchain_->depthAspect());
     }
 
     FrameContext frame{};
@@ -197,8 +198,7 @@ bool VulkanBase::renderFrame() {
     onRender(cmd, frame);
 
     VulkanResources::transitionImage(cmd, swapchain_->image(imageIndex),
-                    config_.renderLayout, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
-                    VK_IMAGE_ASPECT_COLOR_BIT);
+                    config_.renderLayout, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, VK_IMAGE_ASPECT_COLOR_BIT);
 
     VK_CHECK(vkEndCommandBuffer(cmd));
 

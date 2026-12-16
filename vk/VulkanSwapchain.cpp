@@ -4,12 +4,12 @@
 
 bool VulkanSwapchain::create(VkSurfaceKHR surface, VkExtent2D extent,
                              VkPresentModeKHR presentMode, bool wantDepth,
-                             VkImageUsageFlags swapchainUsage)
-{
+                             VkImageUsageFlags swapchainUsage, bool wantStencil){
     surface_        = surface;
     presentMode_    = presentMode;
     wantDepth_      = wantDepth;
     swapchainUsage_ = swapchainUsage;
+    wantStencil_    = wantStencil;
 
     uint32_t familyCount = 0;
     vkGetPhysicalDeviceQueueFamilyProperties(ctx_.physicalDevice(), &familyCount, nullptr);
@@ -51,7 +51,7 @@ bool VulkanSwapchain::create(VkSurfaceKHR surface, VkExtent2D extent,
         }
     }
 
-    if (wantDepth_) depthFormat_ = VK_FORMAT_D32_SFLOAT;
+    if (wantDepth_) depthFormat_ = wantStencil_ ? VK_FORMAT_D32_SFLOAT_S8_UINT  : VK_FORMAT_D32_SFLOAT;
 
     return build(extent);
 }
@@ -159,7 +159,7 @@ bool VulkanSwapchain::build(VkExtent2D extent) {
     if (wantDepth_) {
         depth_ = VulkanResources::createImage(ctx_, extent_, depthFormat_,
                              VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
-                             VK_IMAGE_ASPECT_DEPTH_BIT);
+                             depthAspect());
     }
     return true;
 }

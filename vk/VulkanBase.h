@@ -20,6 +20,7 @@ struct ExampleConfig {
     uint32_t         width          = 1280;
     uint32_t         height         = 720;
     bool             depth          = true;
+    bool             stencil        = false;
     VkImageLayout    renderLayout   = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
     VkPresentModeKHR presentMode    = VK_PRESENT_MODE_FIFO_KHR;
     VkImageUsageFlags swapchainUsage =

@@ -47,6 +47,7 @@ VulkanBuffer VulkanResources::createBufferWithData(VulkanContext& ctx, const voi
     VulkanBuffer staging = VulkanResources::createBuffer(ctx, size, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
                                         VMA_MEMORY_USAGE_AUTO_PREFER_HOST, true);
     std::memcpy(staging.mapped(), data, static_cast<size_t>(size));
+    staging.flush(0,size);
 
     VulkanBuffer result = VulkanResources::createBuffer(ctx, size, usage | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
                                                       VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
@@ -115,6 +116,7 @@ VulkanImage VulkanResources::createImage(VulkanContext& ctx, VkExtent2D extent, 
 void VulkanResources::transitionImage(VkCommandBuffer cmd, VkImage image,
                      VkImageLayout from, VkImageLayout to,
                      VkImageAspectFlags aspect){
+
     VkImageMemoryBarrier2 barrier{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2};
     barrier.srcStageMask  = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
     barrier.srcAccessMask = VK_ACCESS_2_MEMORY_WRITE_BIT;

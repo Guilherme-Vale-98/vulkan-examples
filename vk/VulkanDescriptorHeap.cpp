@@ -91,6 +91,7 @@ void VulkanDescriptorHeap::reserve(VulkanContext& ctx, VkDeviceSize byteCapacity
         std::memcpy(static_cast<unsigned char*>(bigger.mapped())      + reservedSize_,
                     static_cast<const unsigned char*>(buffer_.mapped()) + reservedSize_,
                     static_cast<size_t>(cursor_ - reservedSize_));
+        bigger.flush(reservedSize_, cursor_ - reservedSize_);
     }
 
     VK_CHECK(vkDeviceWaitIdle(ctx.device()));
@@ -142,6 +143,7 @@ void VulkanDescriptorHeap::writeBuffer(DescriptorSlot slot,
     };
 
     VK_CHECK(vkWriteResourceDescriptorsEXT(device_, 1, &resource, &dst));
+    buffer_.flush(slot.offset, slot.size);
 }
 
 void VulkanDescriptorHeap::writeImage(DescriptorSlot slot,
