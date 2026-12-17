@@ -39,6 +39,8 @@ TEXTURE_ASSETS = \
 	assets/container2.png \
 	assets/awesomeface.png \
 	assets/container2_specular.png \
+	assets/marble.jpg \
+	assets/metal.png \
 
 TEXTURE_RUNTIME_ASSETS = \
 	$(TEXTURE_ASSETS:assets/%=$(BIN_DIR)/assets/%)
@@ -114,7 +116,7 @@ $$(BIN_DIR)/$(1).exe: $$($(1)_OBJS) $$(BASE_OBJS)
 	@mkdir -p $$(@D)
 	$$(CXX) -o $$@ $$($(1)_OBJS) $$(BASE_OBJS) $$(LDFLAGS)
 
-$(1): $$(BIN_DIR)/$(1).exe $$($(1)_SPV) $$(BIN_DIR)/SDL3.dll
+$(1): $$(BIN_DIR)/$(1).exe $$($(1)_SPV) $$(BIN_DIR)/SDL3.dll  $$(TEXTURE_RUNTIME_ASSETS)
 
 run-$(1): $(1)
 	@cd $$(BIN_DIR) && ./$(1).exe
@@ -123,9 +125,7 @@ run-$(1): $(1)
 endef
 
 $(foreach e,$(EXAMPLES),$(eval $(call EXAMPLE_RULE,$(e))))
-$(BIN_DIR)/05_texture_mapping.exe: $(TEXTURE_RUNTIME_ASSETS)
-$(BIN_DIR)/06_lighting_maps.exe: $(TEXTURE_RUNTIME_ASSETS)
-$(BIN_DIR)/07_light_casters.exe: $(TEXTURE_RUNTIME_ASSETS)
+
 examples: $(EXAMPLES)
 
 clean:
